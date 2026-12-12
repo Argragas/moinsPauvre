@@ -34,12 +34,14 @@ export function useCodes(enseigneId: string) {
     format_barcode: BarcodeFormat
     valeur?: number | null
     type_valeur?: TypeValeur | null
+    label?: string | null
     visibility: Visibility
     famille_id?: string | null
+    enseigne_id?: string
   }) => {
     const { data, error } = await supabase
       .from('codes_promo')
-      .insert({ ...params, enseigne_id: enseigneId })
+      .insert({ enseigne_id: enseigneId, ...params })
       .select()
       .single()
     if (!error && data) setCodes(prev => [data as CodePromo, ...prev])

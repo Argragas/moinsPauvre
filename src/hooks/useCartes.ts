@@ -36,10 +36,11 @@ export function useCartes(enseigneId: string) {
     montant_initial: number
     visibility: Visibility
     famille_id?: string | null
+    enseigne_id?: string
   }) => {
     const { data, error } = await supabase
       .from('cartes_cadeaux')
-      .insert({ ...params, enseigne_id: enseigneId, montant_restant: params.montant_initial })
+      .insert({ enseigne_id: enseigneId, ...params, montant_restant: params.montant_initial })
       .select()
       .single()
     if (!error && data) setCartes(prev => [data as CarteCadeau, ...prev])

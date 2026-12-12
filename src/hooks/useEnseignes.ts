@@ -4,11 +4,6 @@ import { type Enseigne } from '../lib/types'
 
 type Stats = Record<string, { nbCartes: number; nbCodes: number }>
 
-function logoUrl(nom: string) {
-  const domain = nom.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '') + '.com'
-  return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
-}
-
 async function fetchEnseignes(search: string) {
   let query = supabase.from('enseignes').select('*')
   if (search) query = query.ilike('nom', `%${search}%`)
@@ -53,7 +48,7 @@ export function useEnseignes(search = '') {
   const addEnseigne = async (nom: string) => {
     const { data, error } = await supabase
       .from('enseignes')
-      .insert({ nom, logo_url: logoUrl(nom) })
+      .insert({ nom })
       .select()
       .single()
     if (!error && data) setEnseignes(prev => [...prev, data as Enseigne].sort((a, b) => a.nom.localeCompare(b.nom)))
