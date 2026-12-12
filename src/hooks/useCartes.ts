@@ -1,0 +1,59 @@
+import { useEffect, useState, useCallback } from 'react'
+import { supabase } from '../lib/supabase'
+import { type CarteCadeau, type BarcodeFormat, type Visibility } from '../lib/types'
+
+async function fetchCartes(enseigneId: string) {
+  if (!enseigneId) return []
+  const { data } = await supabase
+    .from('cartes_cadeaux')
+    .select('*')
+    .eq('enseigne_id', enseigneId)
+    .is('archived_at', null)
+    .order('created_at', { ascending: false })
+  return (data ?? []) as CarteCadeau[]
+}
+
+export function useCartes(enseigneId: string) {
+  const [cartes, setCartes] = useState<CarteCadeau[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    fetchCartes(enseigneId).then(d => {
+      if (!active) return
+      setCartes(d)
+      setLoading(false)
+    })
+    return () => { active = false }
+  }, [enseigneId])
+
+  const load = useCallback(() => fetchCartes(enseigneId).then(setCartes), [enseigneId])
+
+  const addCarte = async (params: {
+    label: string
+    code: string
+    format_barcode: BarcodeFormat
+    montant_initial: number
+    visibility: Visibility
+    famille_id?: string | null
+  }) => {
+    const { data, error } = await supabase
+      .from('cartes_cadeaux')
+      .insert({ ...params, enseigne_id: enseigneId, montant_restant: params.montant_initial })
+      .select()
+      .single()
+    if (!error && data) setCartes(prev => [data as CarteCadeau, ...prev])
+    return { data, error }
+  }
+
+  const archiver = async (id: string, userId: string) => {
+    const { error } = await supabase
+      .from('cartes_cadeaux')
+      .update({ archived_at: new Date().toISOString(), archived_by: userId })
+      .eq('id', id)
+    if (!error) setCartes(prev => prev.filter(c => c.id !== id))
+    return { error }
+  }
+
+  return { cartes, loading, addCarte, archiver, reload: load }
+}
