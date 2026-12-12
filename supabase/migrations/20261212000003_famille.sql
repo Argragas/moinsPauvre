@@ -10,18 +10,6 @@ create policy "member_read" on famille_membres for select
 create policy "self_delete" on famille_membres for delete
   using (user_id = auth.uid());
 
--- Les enseignes des codes et cartes partagés sont lisibles par la famille
-create policy "family_read" on enseignes for select
-  using (
-    id in (
-      select enseigne_id from cartes_cadeaux
-      where visibility = 'family' and famille_id = get_user_famille_id()
-      union
-      select enseigne_id from codes_promo
-      where visibility = 'family' and famille_id = get_user_famille_id()
-    )
-  );
-
 -- Création et adhésion passent par des fonctions : l'invité ne peut pas lire
 -- la table familles avant d'en être membre.
 create or replace function create_famille(p_nom text, p_display_name text)
