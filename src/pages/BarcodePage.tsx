@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { LogoTile } from '../components/LogoTile'
 import { Barcode } from '../components/Barcode'
 import { useToast } from '../hooks/useToast'
+import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/mockData'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
@@ -13,6 +14,7 @@ export function BarcodePage() {
   const { type = '', id = '' } = useParams<{ type: string; id: string }>()
   const navigate = useNavigate()
   const flash = useToast()
+  const { session } = useAuth()
   const [showUse, setShowUse] = useState(false)
   const [montant, setMontant] = useState('')
   const [note, setNote] = useState('')
@@ -44,6 +46,16 @@ export function BarcodePage() {
 
   const is2d = item.format === 'QR' || item.format === 'AZTEC'
 
+  const archive = async () => {
+    const table = type === 'carte' ? 'cartes_cadeaux' : 'codes_promo'
+    const { error } = await supabase.from(table)
+      .update({ archived_at: new Date().toISOString(), archived_by: session?.user.id })
+      .eq('id', id)
+    if (error) { flash(error.message); return }
+    flash('Archivé')
+    navigate(-1)
+  }
+
   const confirmUse = async () => {
     const m = parseFloat(montant)
     if (!(m > 0)) { flash('Saisis le montant dépensé'); return }
@@ -69,7 +81,10 @@ export function BarcodePage() {
           <div style={{ fontWeight: 700, fontSize: 16, color: '#11151F', fontFamily: 'var(--font-display)' }}>{e.nom}</div>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: '#8A93A6' }}>{item.label}</div>
         </div>
-        <button onClick={() => navigate(-1)} style={{ width: 40, height: 40, borderRadius: 999, border: 'none', cursor: 'pointer', background: '#EEF0F4', color: '#11151F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button onClick={archive} aria-label="Archiver" style={{ width: 40, height: 40, borderRadius: 999, border: 'none', cursor: 'pointer', background: '#EEF0F4', color: '#11151F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="archive" size={20} />
+        </button>
+        <button onClick={() => navigate(-1)} aria-label="Fermer" style={{ width: 40, height: 40, borderRadius: 999, border: 'none', cursor: 'pointer', background: '#EEF0F4', color: '#11151F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close" size={22} />
         </button>
       </div>

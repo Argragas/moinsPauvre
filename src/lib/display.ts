@@ -13,6 +13,12 @@ function hash(s: string) {
   return Math.abs(h)
 }
 
+const AVATAR_COLORS = ['#3E7BFA', '#FF8A4C', '#34D49A', '#E2007A', '#7A4CFF', '#00B5A5']
+
+export function memberAvatar(name: string) {
+  return { initials: brandMark(name) + (name.trim().split(/\s+/).length > 1 ? '' : (name.trim()[1] ?? '').toUpperCase()), color: AVATAR_COLORS[hash(name) % AVATAR_COLORS.length] }
+}
+
 export function brandMark(nom: string) {
   const words = nom.trim().split(/\s+/).filter(Boolean)
   if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()

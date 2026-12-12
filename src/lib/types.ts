@@ -83,5 +83,6 @@ export interface FamilleMembre {
   famille_id: string
   user_id: string
   role: FamilleRole
+  display_name: string | null
   joined_at: string
 }

@@ -1,17 +1,38 @@
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { LogoTile } from '../components/LogoTile'
-import { ens, euro, CARTES, UTILISATIONS } from '../lib/mockData'
+import { supabase } from '../lib/supabase'
+import { euro, type CarteCadeauDisplay, type EnseigneDisplay } from '../lib/mockData'
+import { toCarteDisplay, toEnseigneDisplay } from '../lib/display'
+import type { CarteCadeau, Enseigne, Utilisation } from '../lib/types'
 
 export function HistoriquePage() {
   const { carteId = '' } = useParams<{ carteId: string }>()
   const navigate = useNavigate()
 
-  const carte = CARTES.find(c => c.id === carteId)
-  if (!carte) return <Navigate to="/" replace />
+  const [carte, setCarte] = useState<CarteCadeauDisplay | null>(null)
+  const [e, setE] = useState<EnseigneDisplay | null>(null)
+  const [uses, setUses] = useState<Utilisation[]>([])
 
-  const e = ens(carte.enseigneId)
-  const uses = UTILISATIONS[carte.id] || []
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      supabase.from('cartes_cadeaux').select('*, enseignes(*)').eq('id', carteId).single(),
+      supabase.from('utilisations').select('*').eq('carte_id', carteId).order('date', { ascending: false }).order('created_at', { ascending: false }),
+    ]).then(([c, u]) => {
+      if (!active) return
+      if (!c.data) { navigate('/', { replace: true }); return }
+      const row = c.data as CarteCadeau & { enseignes: Enseigne | null }
+      setCarte(toCarteDisplay(row))
+      setE(row.enseignes ? toEnseigneDisplay(row.enseignes) : null)
+      setUses((u.data ?? []) as Utilisation[])
+    })
+    return () => { active = false }
+  }, [carteId, navigate])
+
+  if (!carte) return <div className="screen" />
+
   const pct = carte.montantInitial ? (carte.montantRestant / carte.montantInitial) * 100 : 0
   const depense = carte.montantInitial - carte.montantRestant
 
@@ -29,10 +50,10 @@ export function HistoriquePage() {
         <div className="pad">
           <div className="card" style={{ padding: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-              <LogoTile enseigne={e} size={44} />
+              {e && <LogoTile enseigne={e} size={44} />}
               <div>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>{carte.label}</div>
-                <div className="dim" style={{ fontSize: 12.5, fontWeight: 600 }}>{e.nom}</div>
+                <div className="dim" style={{ fontSize: 12.5, fontWeight: 600 }}>{e?.nom}</div>
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 18 }}>
@@ -59,9 +80,9 @@ export function HistoriquePage() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>{u.note || 'Dépense'}</div>
-                    <div className="dim" style={{ fontSize: 12.5, fontWeight: 600 }}>{u.date}</div>
+                    <div className="dim" style={{ fontSize: 12.5, fontWeight: 600 }}>{new Date(u.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                   </div>
-                  <span className="num" style={{ fontSize: 17, fontWeight: 700, color: 'var(--danger)' }}>−{euro(u.montant)}</span>
+                  <span className="num" style={{ fontSize: 17, fontWeight: 700, color: 'var(--danger)' }}>−{euro(Number(u.montant))}</span>
                 </div>
               ))}
             </div>
