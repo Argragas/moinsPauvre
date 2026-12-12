@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { LogoTile } from '../components/LogoTile'
 import { supabase } from '../lib/supabase'
-import { euro, type CarteCadeauDisplay, type EnseigneDisplay } from '../lib/mockData'
+import { euro, type CarteCadeauDisplay, type EnseigneDisplay } from '../lib/ui'
 import { toCarteDisplay, toEnseigneDisplay } from '../lib/display'
 import type { CarteCadeau, Enseigne, Utilisation } from '../lib/types'
 

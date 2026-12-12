@@ -1,5 +1,5 @@
 import type { CarteCadeau, CodePromo, Enseigne, Offre } from './types'
-import type { CarteCadeauDisplay, CodePromoDisplay, EnseigneDisplay, OffreDisplay } from './mockData'
+import type { CarteCadeauDisplay, CodePromoDisplay, EnseigneDisplay, OffreDisplay } from './ui'
 
 const PALETTE: [string, string][] = [
   ['#1A1A1A', '#fff'], ['#0082C3', '#fff'], ['#E8C400', '#1A1A1A'], ['#0058A3', '#FFDB00'],

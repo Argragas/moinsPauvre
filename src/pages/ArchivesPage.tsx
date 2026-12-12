@@ -3,7 +3,7 @@ import { LogoTile } from '../components/LogoTile'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { useArchives, type ArchivedRow } from '../hooks/useArchives'
-import { euro } from '../lib/mockData'
+import { euro } from '../lib/ui'
 import { toEnseigneDisplay } from '../lib/display'
 import type { CarteCadeau, CodePromo } from '../lib/types'
 

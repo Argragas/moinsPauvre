@@ -6,7 +6,7 @@ import { Barcode } from '../components/Barcode'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
-import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/mockData'
+import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/ui'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
 import type { CarteCadeau, CodePromo, Enseigne } from '../lib/types'
 

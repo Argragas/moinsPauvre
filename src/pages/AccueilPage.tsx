@@ -8,7 +8,7 @@ import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { useEnseignes } from '../hooks/useEnseignes'
 import { useSavings } from '../hooks/useSavings'
-import { euro } from '../lib/mockData'
+import { euro } from '../lib/ui'
 import { displayName, toEnseigneDisplay } from '../lib/display'
 
 export function AccueilPage() {

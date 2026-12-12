@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase'
 import { useCartes } from '../hooks/useCartes'
 import { useCodes } from '../hooks/useCodes'
 import { useGiftcardOffres } from '../hooks/useOffres'
-import { euro, fmtLabel, valeurTxt, sourceLabel } from '../lib/mockData'
+import { euro, fmtLabel, valeurTxt, sourceLabel } from '../lib/ui'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay, toOffreDisplay } from '../lib/display'
 import type { Enseigne } from '../lib/types'
 

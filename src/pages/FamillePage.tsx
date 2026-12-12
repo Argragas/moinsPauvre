@@ -7,7 +7,7 @@ import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { useFamille } from '../hooks/useFamille'
 import { useShared } from '../hooks/useShared'
-import { euro, valeurTxt } from '../lib/mockData'
+import { euro, valeurTxt } from '../lib/ui'
 import { displayName, memberAvatar, toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
 import type { Enseigne } from '../lib/types'
 

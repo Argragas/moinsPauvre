@@ -2,25 +2,20 @@
 
 This file provides guidance for AI assistants (Claude and others) working in this repository.
 
-## Repository Status
+## Project
 
-This repository is currently **empty** — no source code, dependencies, or build configuration has been committed yet. This file will be updated as the project evolves.
+MoinsPauvre is a mobile PWA (French UI) that stores gift cards and promo codes per store, shows them as fullscreen barcodes at the till, tracks gift-card balances, shares items within a family, and lists cashback rates.
 
-## Development Branch
+- Stack: React 19 + Vite + TypeScript, Supabase (Postgres, Auth, RLS), bwip-js, vite-plugin-pwa, Vitest. Hosted on Netlify (`netlify.toml`).
+- Spec and original plan: `docs/superpowers/`. The UI follows the Dark Premium redesign (`src/styles/tokens.css`).
+- `src/hooks/` holds the Supabase queries; `src/lib/display.ts` maps DB rows to the display shapes in `src/lib/ui.ts`.
+- Schema changes go in a new file under `supabase/migrations/`, never by editing an applied one.
+- `scripts/cashback/` is a local-only scraper pipeline that uses the service-role key; never ship that key to the client.
 
-All development happens on feature branches. The main integration branch is `main`.
+## Commands
 
-## When Code Is Added
-
-Once files are committed, update this document with:
-
-- **Project purpose** — what problem this solves and for whom
-- **Technology stack** — languages, frameworks, runtime versions
-- **Directory structure** — layout of source, tests, config, assets
-- **Setup instructions** — how to install dependencies and configure the environment
-- **Development workflow** — how to run, build, lint, and test locally
-- **Commit conventions** — message style, scope, and branching rules
-- **Code style** — formatting tools, linting rules, naming conventions
+- `npm run dev`, `npm run build`, `npm run lint`, `npx vitest run`
+- Needs `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`).
 
 ## General AI Assistant Guidelines
 
