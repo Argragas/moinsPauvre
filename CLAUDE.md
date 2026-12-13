@@ -17,6 +17,13 @@ MoinsPauvre is a mobile PWA (French UI) that stores gift cards and promo codes p
 - `npm run dev`, `npm run build`, `npm run lint`, `npx vitest run`
 - Needs `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`).
 
+## CI/CD
+
+- `main` is the default branch; open PRs against it.
+- `.github/workflows/ci-cd.yml` runs lint, type check, tests, `npm audit` (fails on high), dependency review, gitleaks, CodeQL and the build on every PR and push.
+- On push to `main`, and only if every CI job passed: `supabase db push` to the hosted project, then `netlify deploy --prod` of the built `dist`. Both run in the `production` GitHub environment.
+- Required repo settings: secrets `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`; variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_ID`.
+
 ## General AI Assistant Guidelines
 
 Regardless of project state, follow these conventions when contributing:
