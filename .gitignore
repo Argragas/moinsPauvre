@@ -4,3 +4,8 @@ dist
 .env
 .superpowers/
 .idea/
+.netlify/
+
+# Artefacts runtime du scraper cashback
+scripts/cashback/enseignes.json
+scripts/cashback/results.json
