@@ -21,6 +21,8 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
   { id: 'cactus', emoji: '🌵', color: '#5B8C2A' },
   { id: 'diamant', emoji: '💎', color: '#74A2FF' },
   { id: 'cochon', emoji: '🐷', color: '#F28CB1' },
+  { id: 'abeille', emoji: '🐝', color: '#FFB23E' },
+  { id: 'poule', emoji: '🐔', color: '#D9534F' },
 ]
 
 export function avatarPreset(id: string | null | undefined) {
