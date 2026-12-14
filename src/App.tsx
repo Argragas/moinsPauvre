@@ -9,6 +9,7 @@ import { HistoriquePage } from './pages/HistoriquePage'
 import { FamillePage } from './pages/FamillePage'
 import { CashbackPage } from './pages/CashbackPage'
 import { ArchivesPage } from './pages/ArchivesPage'
+import { PortefeuillePage } from './pages/PortefeuillePage'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ToastProvider'
 
@@ -21,6 +22,7 @@ function ProtectedRoutes() {
         <Route path="/ajout" element={<AjoutPage />} />
         <Route path="/barcode/:type/:id" element={<BarcodePage />} />
         <Route path="/historique/:carteId" element={<HistoriquePage />} />
+        <Route path="/cartes" element={<PortefeuillePage />} />
         <Route path="/famille" element={<FamillePage />} />
         <Route path="/cashback" element={<CashbackPage />} />
         <Route path="/archives" element={<ArchivesPage />} />

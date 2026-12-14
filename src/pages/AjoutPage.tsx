@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { LogoTile } from '../components/LogoTile'
+import { EnseignePicker } from '../components/EnseignePicker'
 import { Barcode } from '../components/Barcode'
 import { useToast } from '../hooks/useToast'
 import { useEnseignes } from '../hooks/useEnseignes'
@@ -9,8 +9,8 @@ import { useCartes } from '../hooks/useCartes'
 import { useCodes } from '../hooks/useCodes'
 import { useFamille } from '../hooks/useFamille'
 import { fmtLabel } from '../lib/ui'
-import { toEnseigneDisplay } from '../lib/display'
 import { isValidBarcode } from '../lib/barcode'
+import { rememberEnseigne } from '../lib/search'
 import type { BarcodeFormat, TypeValeur, Visibility } from '../lib/types'
 
 const FORMATS: BarcodeFormat[] = ['EAN13', 'CODE128', 'QR', 'AZTEC']
@@ -21,10 +21,9 @@ export function AjoutPage() {
   const [params] = useSearchParams()
   const presetNom = params.get('nouvelle') ?? ''
   const [type, setType] = useState<'carte' | 'code'>('carte')
-  const { enseignes, addEnseigne } = useEnseignes()
+  const { enseignes, stats, addEnseigne } = useEnseignes()
   const [picked, setPicked] = useState<string | null>(params.get('enseigne'))
-  const [newNom, setNewNom] = useState(presetNom)
-  const [creating, setCreating] = useState(!!presetNom)
+  const [newNom, setNewNom] = useState<string | null>(presetNom.trim() || null)
   const [code, setCode] = useState('')
   const [label, setLabel] = useState('')
   const [format, setFormat] = useState<BarcodeFormat>('CODE128')
@@ -33,7 +32,7 @@ export function AjoutPage() {
   const [typeValeur, setTypeValeur] = useState<TypeValeur>('pct')
   const [vis, setVis] = useState<Visibility>('personal')
   const [saving, setSaving] = useState(false)
-  const enseigne = creating ? null : picked ?? enseignes[0]?.id ?? null
+  const enseigne = newNom ? null : picked
   const { addCarte } = useCartes(enseigne ?? '')
   const { addCode } = useCodes(enseigne ?? '')
   const { famille } = useFamille()
@@ -48,8 +47,8 @@ export function AjoutPage() {
     setSaving(true)
     let enseigneId = enseigne
     if (!enseigneId) {
-      if (!newNom.trim()) { setSaving(false); flash("Choisis ou crée l'enseigne"); return }
-      const { data, error } = await addEnseigne(newNom.trim())
+      if (!newNom) { setSaving(false); flash("Choisis ou crée l'enseigne"); return }
+      const { data, error } = await addEnseigne(newNom)
       if (error || !data) { setSaving(false); flash(error?.message ?? 'Erreur'); return }
       enseigneId = data.id as string
     }
@@ -59,6 +58,7 @@ export function AjoutPage() {
       : await addCode({ enseigne_id: enseigneId, label: label.trim() || null, code: code.trim(), format_barcode: format, valeur: valeur ? parseFloat(valeur) : null, type_valeur: valeur ? typeValeur : null, visibility: vis, famille_id })
     setSaving(false)
     if (error) { flash(error.message); return }
+    rememberEnseigne(enseigneId)
     flash('Enregistré !')
     navigate(`/enseigne/${enseigneId}`, { replace: true })
   }
@@ -91,34 +91,15 @@ export function AjoutPage() {
           {/* enseigne */}
           <div>
             <label className="label">Enseigne</label>
-            <div style={{ display: 'flex', gap: 9, overflowX: 'auto', paddingBottom: 4, margin: '0 -2px' }}>
-              {enseignes.map(row => {
-                const en = toEnseigneDisplay(row)
-                const on = enseigne === en.id
-                return (
-                  <button key={en.id} onClick={() => { setPicked(en.id); setCreating(false) }} title={en.nom} style={{
-                    border: 'none', background: 'none', cursor: 'pointer', padding: 2, flexShrink: 0,
-                    borderRadius: 16, boxShadow: on ? '0 0 0 2.5px var(--accent)' : 'none',
-                    transition: 'box-shadow 0.18s', opacity: on ? 1 : 0.6,
-                  }}>
-                    <LogoTile enseigne={en} size={46} />
-                  </button>
-                )
-              })}
-              <button onClick={() => setCreating(true)} aria-label="Nouvelle enseigne" style={{
-                border: 'none', cursor: 'pointer', flexShrink: 0, width: 50, height: 50, borderRadius: 16,
-                background: 'var(--surface-2)', color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: creating ? '0 0 0 2.5px var(--accent)' : 'none',
-              }}>
-                <Icon name="plus" size={20} />
-              </button>
-            </div>
-            {creating && (
-              <input className="field rise" style={{ marginTop: 10 }} autoFocus placeholder="Nom de la nouvelle enseigne" value={newNom} onChange={e => setNewNom(e.target.value)} />
-            )}
-            {!creating && enseigne && (
-              <div className="dim" style={{ fontSize: 13, fontWeight: 600, marginTop: 6 }}>{enseignes.find(x => x.id === enseigne)?.nom}</div>
-            )}
+            <EnseignePicker
+              enseignes={enseignes}
+              stats={stats}
+              picked={picked}
+              newNom={newNom}
+              onPick={id => { setPicked(id); setNewNom(null) }}
+              onCreate={nom => { setNewNom(nom); setPicked(null) }}
+              onClear={() => { setPicked(null); setNewNom(null) }}
+            />
           </div>
 
           {/* libellé */}
