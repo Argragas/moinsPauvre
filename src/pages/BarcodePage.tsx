@@ -5,22 +5,26 @@ import { LogoTile } from '../components/LogoTile'
 import { Barcode } from '../components/Barcode'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
+import { useFamille } from '../hooks/useFamille'
 import { supabase } from '../lib/supabase'
 import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/ui'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
-import type { CarteCadeau, CodePromo, Enseigne } from '../lib/types'
+import type { CarteCadeau, CodePromo, Enseigne, Visibility } from '../lib/types'
 
 export function BarcodePage() {
   const { type = '', id = '' } = useParams<{ type: string; id: string }>()
   const navigate = useNavigate()
   const flash = useToast()
   const { session } = useAuth()
+  const { famille } = useFamille()
   const [showUse, setShowUse] = useState(false)
   const [montant, setMontant] = useState('')
   const [note, setNote] = useState('')
 
   const [item, setItem] = useState<CarteCadeauDisplay | CodePromoDisplay | null>(null)
   const [e, setE] = useState<EnseigneDisplay | null>(null)
+  const [ownerId, setOwnerId] = useState<string | null>(null)
+  const [switching, setSwitching] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -30,6 +34,7 @@ export function BarcodePage() {
       if (!data) { navigate('/', { replace: true }); return }
       const row = data as (CarteCadeau | CodePromo) & { enseignes: Enseigne | null }
       setItem(type === 'carte' ? toCarteDisplay(row as CarteCadeau) : toCodeDisplay(row as CodePromo))
+      setOwnerId(row.user_id)
       setE(row.enseignes ? toEnseigneDisplay(row.enseignes) : { id: row.enseigne_id, nom: 'Enseigne', mark: '?', color: '#5A6479', fg: '#fff', cashbackPct: null, cashbackSource: null })
     })
     return () => { active = false }
@@ -54,6 +59,22 @@ export function BarcodePage() {
     if (error) { flash(error.message); return }
     flash('Archivé')
     navigate(-1)
+  }
+
+  const isOwner = !!session && ownerId === session.user.id
+
+  const toggleVisibility = async () => {
+    const next: Visibility = item.visibility === 'family' ? 'personal' : 'family'
+    if (next === 'family' && !famille) { flash("Rejoins d'abord une famille"); return }
+    setSwitching(true)
+    const table = type === 'carte' ? 'cartes_cadeaux' : 'codes_promo'
+    const { error } = await supabase.from(table)
+      .update({ visibility: next, famille_id: next === 'family' ? famille!.id : null })
+      .eq('id', id)
+    setSwitching(false)
+    if (error) { flash(error.message); return }
+    setItem({ ...item, visibility: next })
+    flash(next === 'family' ? 'Partagé avec la famille' : 'Repassé en perso')
   }
 
   const confirmUse = async () => {
@@ -94,6 +115,20 @@ export function BarcodePage() {
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: '#FFF6E5', color: '#B8791A', padding: '7px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700 }}>
           <Icon name="sun" size={15} color="#E0A020" /> Monte la luminosité au maximum
         </div>
+      </div>
+
+      {/* visibility */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+        {isOwner ? (
+          <button onClick={toggleVisibility} disabled={switching} aria-label={item.visibility === 'family' ? 'Repasser en perso' : 'Partager avec la famille'} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', cursor: 'pointer', fontFamily: 'var(--font)', padding: '7px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, background: item.visibility === 'family' ? 'rgba(62,123,250,0.10)' : '#EEF0F4', color: item.visibility === 'family' ? '#2A5BD0' : '#5A6479', opacity: switching ? 0.6 : 1 }}>
+            <Icon name="users" size={15} stroke={2.2} />
+            {item.visibility === 'family' ? 'Partagé en famille · Passer en perso' : 'Perso · Partager en famille'}
+          </button>
+        ) : item.visibility === 'family' && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, background: 'rgba(62,123,250,0.10)', color: '#2A5BD0' }}>
+            <Icon name="users" size={15} stroke={2.2} /> Partagé par la famille
+          </div>
+        )}
       </div>
 
       {/* barcode */}
