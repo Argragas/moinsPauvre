@@ -18,6 +18,7 @@ export function BarcodePage() {
   const { session } = useAuth()
   const { famille } = useFamille()
   const [showUse, setShowUse] = useState(false)
+  const [showEmpty, setShowEmpty] = useState(false)
   const [montant, setMontant] = useState('')
   const [note, setNote] = useState('')
 
@@ -89,6 +90,12 @@ export function BarcodePage() {
     })
     if (error) { flash(error.message); return }
     setShowUse(false)
+    const reste = Math.round(('montantRestant' in item ? item.montantRestant - m : 0) * 100) / 100
+    if ('montantRestant' in item && reste <= 0) {
+      setItem({ ...item, montantRestant: 0 })
+      setShowEmpty(true)
+      return
+    }
     flash('Utilisation enregistrée')
     navigate(-1)
   }
@@ -147,7 +154,11 @@ export function BarcodePage() {
 
       {/* action */}
       <div style={{ padding: '0 22px calc(34px + env(safe-area-inset-bottom))' }}>
-        {'montantRestant' in item ? (
+        {'montantRestant' in item && item.montantRestant <= 0 ? (
+          <button onClick={archive} style={{ width: '100%', border: 'none', cursor: 'pointer', borderRadius: 'var(--r)', padding: '16px', fontFamily: 'var(--font)', fontWeight: 700, fontSize: 16, background: '#11151F', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9 }}>
+            <Icon name="archive" size={20} /> Solde épuisé · Archiver la carte
+          </button>
+        ) : 'montantRestant' in item ? (
           <button onClick={() => setShowUse(true)} style={{ width: '100%', border: 'none', cursor: 'pointer', borderRadius: 'var(--r)', padding: '16px', fontFamily: 'var(--font)', fontWeight: 700, fontSize: 16, background: '#11151F', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9 }}>
             <Icon name="check" size={20} stroke={2.4} /> Marquer une utilisation
           </button>
@@ -174,6 +185,25 @@ export function BarcodePage() {
             <input className="field" placeholder="Ex : Parfum…" value={note} onChange={ev => setNote(ev.target.value)} style={{ marginBottom: 20 }} />
             <button className="btn btn-primary" onClick={confirmUse}>
               Valider la dépense
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* empty card prompt */}
+      {showEmpty && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', background: 'rgba(5,7,12,0.55)', backdropFilter: 'blur(3px)' }} onClick={() => setShowEmpty(false)}>
+          <div role="dialog" aria-label="Carte épuisée" onClick={ev => ev.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: '26px 26px 0 0', padding: '10px 22px calc(30px + env(safe-area-inset-bottom))', boxShadow: 'inset 0 1px 0 var(--border-strong)', animation: 'rise 0.3s var(--ease) both', color: 'var(--text)' }}>
+            <div style={{ width: 40, height: 5, borderRadius: 99, background: 'var(--surface-3)', margin: '0 auto 18px' }} />
+            <div className="h2" style={{ fontSize: 20, marginBottom: 4 }}>Carte épuisée</div>
+            <div className="dim" style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 20 }}>
+              Le solde est à {euro(0)}. Tu veux l'archiver ? Tu pourras la restaurer depuis les Archives.
+            </div>
+            <button className="btn btn-primary" onClick={archive} style={{ marginBottom: 10 }}>
+              Archiver la carte
+            </button>
+            <button className="btn btn-ghost" onClick={() => { setShowEmpty(false); flash('Utilisation enregistrée'); navigate(-1) }}>
+              Garder la carte
             </button>
           </div>
         </div>
