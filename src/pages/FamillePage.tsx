@@ -47,7 +47,7 @@ export function FamillePage() {
   const navigate = useNavigate()
   const flash = useToast()
   const { session } = useAuth()
-  const { famille, membres, loading, creer, rejoindre, quitter } = useFamille()
+  const { famille, membres, avatars, loading, creer, rejoindre, quitter } = useFamille()
   const { cartes, codes } = useShared(famille?.id ?? null)
   const me = displayName(session?.user.email)
   const userId = session?.user.id ?? ''
@@ -100,7 +100,7 @@ export function FamillePage() {
                 <div style={{ display: 'flex', marginTop: 16 }}>
                   {membres.map((m, i) => (
                     <div key={m.user_id} style={{ marginLeft: i ? -10 : 0, position: 'relative', zIndex: membres.length - i }}>
-                      <div style={{ borderRadius: 999, boxShadow: '0 0 0 3px var(--surface)' }}><Avatar member={memberAvatar(m.display_name ?? '?')} size={42} /></div>
+                      <div style={{ borderRadius: 999, boxShadow: '0 0 0 3px var(--surface)' }}><Avatar member={memberAvatar(m.display_name ?? '?')} avatar={avatars[m.user_id]} size={42} /></div>
                     </div>
                   ))}
                 </div>
@@ -121,7 +121,7 @@ export function FamillePage() {
               <div className="card" style={{ overflow: 'hidden' }}>
                 {membres.map(m => (
                   <div key={m.user_id} className="row" style={{ cursor: 'default' }}>
-                    <Avatar member={memberAvatar(m.display_name ?? '?')} size={42} />
+                    <Avatar member={memberAvatar(m.display_name ?? '?')} avatar={avatars[m.user_id]} size={42} />
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 700, fontSize: 15 }}>{m.display_name ?? 'Membre'}{m.user_id === userId ? ' (toi)' : ''}</div>
                       <div className="dim" style={{ fontSize: 12.5, fontWeight: 600 }}>{m.role === 'owner' ? 'Administrateur' : 'Membre'}</div>
