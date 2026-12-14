@@ -199,10 +199,14 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: netlify deploy --prod
-        run: >
-          npx --yes netlify-cli@27.29.0 deploy
-          --prod --no-build --dir=dist
-          --message="${GITHUB_SHA::7} via GitHub Actions"
+        # Les valeurs collées dans GitHub gardent parfois un espace ou un retour à la ligne
+        run: |
+          NETLIFY_AUTH_TOKEN="$(printf '%s' "$NETLIFY_AUTH_TOKEN" | tr -d '[:space:]')"
+          NETLIFY_SITE_ID="$(printf '%s' "$NETLIFY_SITE_ID" | tr -d '[:space:]')"
+          export NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID
+          npx --yes netlify-cli@27.29.0 deploy \
+            --prod --no-build --dir=dist --site="$NETLIFY_SITE_ID" \
+            --message="${GITHUB_SHA::7} via GitHub Actions"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || secrets.NETLIFY_SITE_ID }}
