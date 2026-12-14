@@ -51,7 +51,8 @@ jobs:
       - name: npm audit (échec à partir de "high")
         run: npm audit --audit-level=high
       - name: Vérification des signatures et provenances npm
-        run: npm ci --ignore-scripts && npm audit signatures
+        # npm 10 (fourni avec Node 22) échoue sur certaines attestations récentes (EMISSINGSIGNATUREKEY)
+        run: npm ci --ignore-scripts && npx --yes npm@11.21.3 audit signatures
 
   dependency-review:
     name: Revue des dépendances (PR)
