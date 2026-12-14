@@ -4,10 +4,12 @@ import { Icon } from '../components/Icon'
 import { LogoTile } from '../components/LogoTile'
 import { Avatar } from '../components/Avatar'
 import { CashbackPill } from '../components/CashbackPill'
+import { AvatarSheet } from '../components/AvatarSheet'
 import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { useEnseignes } from '../hooks/useEnseignes'
 import { useSavings } from '../hooks/useSavings'
+import { useProfil } from '../hooks/useProfil'
 import { euro } from '../lib/ui'
 import { displayName, toEnseigneDisplay } from '../lib/display'
 
@@ -16,7 +18,8 @@ export function AccueilPage() {
   const flash = useToast()
   const [q, setQ] = useState('')
   const { session, logout } = useAuth()
-  const [armed, setArmed] = useState(false)
+  const [showProfil, setShowProfil] = useState(false)
+  const { avatar, choisirAvatar } = useProfil(session?.user.id)
   const { enseignes, stats, loading } = useEnseignes()
   const { total, months } = useSavings()
 
@@ -41,13 +44,8 @@ export function AccueilPage() {
             <div className="dim" style={{ fontSize: 13, fontWeight: 700 }}>{greeting} {name}</div>
             <div className="h2" style={{ marginTop: 2 }}>Vos enseignes</div>
           </div>
-          <button className="iconbtn" onClick={() => {
-            if (armed) { logout(); return }
-            setArmed(true)
-            flash('Touche encore pour te déconnecter')
-            setTimeout(() => setArmed(false), 3000)
-          }}>
-            <Avatar member={me} size={42} />
+          <button className="iconbtn" aria-label="Mon profil" onClick={() => setShowProfil(true)}>
+            <Avatar member={me} avatar={avatar} size={42} />
           </button>
         </div>
 
@@ -115,6 +113,16 @@ export function AccueilPage() {
         </div>
       </div>
       <button className="fab" onClick={() => navigate('/ajout')}><Icon name="plus" size={26} stroke={2.4} /></button>
+      {showProfil && (
+        <AvatarSheet
+          name={name}
+          initials={me}
+          current={avatar}
+          onPick={async next => { const { error } = await choisirAvatar(next); if (error) flash(error.message) }}
+          onLogout={logout}
+          onClose={() => setShowProfil(false)}
+        />
+      )}
     </div>
   )
 }

@@ -4,23 +4,32 @@ import type { Famille, FamilleMembre } from '../lib/types'
 
 async function fetchFamille() {
   const { data: famille } = await supabase.from('familles').select('*').maybeSingle()
-  if (!famille) return { famille: null, membres: [] }
+  if (!famille) return { famille: null, membres: [], avatars: {} }
   const { data: membres } = await supabase
     .from('famille_membres')
     .select('*')
     .eq('famille_id', famille.id)
     .order('joined_at')
-  return { famille: famille as Famille, membres: (membres ?? []) as FamilleMembre[] }
+  const list = (membres ?? []) as FamilleMembre[]
+  const { data: profils } = await supabase
+    .from('profils')
+    .select('user_id, avatar')
+    .in('user_id', list.map(m => m.user_id))
+  const avatars: Record<string, string | null> = {}
+  for (const p of profils ?? []) avatars[p.user_id] = p.avatar
+  return { famille: famille as Famille, membres: list, avatars }
 }
 
 export function useFamille() {
   const [famille, setFamille] = useState<Famille | null>(null)
   const [membres, setMembres] = useState<FamilleMembre[]>([])
+  const [avatars, setAvatars] = useState<Record<string, string | null>>({})
   const [loading, setLoading] = useState(true)
 
   const apply = useCallback((r: Awaited<ReturnType<typeof fetchFamille>>) => {
     setFamille(r.famille)
     setMembres(r.membres)
+    setAvatars(r.avatars)
     setLoading(false)
   }, [])
 
@@ -50,5 +59,5 @@ export function useFamille() {
     return { error }
   }
 
-  return { famille, membres, loading, creer, rejoindre, quitter }
+  return { famille, membres, avatars, loading, creer, rejoindre, quitter }
 }
