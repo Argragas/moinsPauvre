@@ -145,6 +145,19 @@ export function BarcodePage() {
         </div>
         <div className="num" style={{ marginTop: 22, color: '#11151F', fontSize: 18, fontWeight: 600, letterSpacing: '0.10em', textAlign: 'center', overflowWrap: 'anywhere' }}>{item.code}</div>
         <div style={{ marginTop: 8, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{fmtLabel[item.format]}</div>
+        {'montantRestant' in item && (item.pin || item.numero || item.expiration) && (
+          <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            {item.pin && <InfoPill k="PIN" v={item.pin} />}
+            {item.numero && <InfoPill k="N°" v={item.numero} />}
+            {item.expiration && (
+              <InfoPill
+                k={item.expiration < new Date().toISOString().slice(0, 10) ? 'Expirée le' : 'Expire le'}
+                v={new Date(item.expiration + 'T00:00:00').toLocaleDateString('fr-FR')}
+                warn={item.expiration < new Date().toISOString().slice(0, 10)}
+              />
+            )}
+          </div>
+        )}
         {'typeValeur' in item && (
           <div style={{ marginTop: 18, padding: '9px 16px', background: 'rgba(62,123,250,0.10)', color: '#2A5BD0', borderRadius: 12, fontWeight: 700, fontFamily: 'var(--font-display)' }}>
             {valeurTxt(item)} · {item.label}
@@ -208,6 +221,15 @@ export function BarcodePage() {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function InfoPill({ k, v, warn = false }: { k: string; v: string; warn?: boolean }) {
+  return (
+    <div style={{ padding: '7px 12px', borderRadius: 10, background: warn ? '#FDECEC' : '#EEF0F4', color: warn ? '#C03A3A' : '#11151F', fontSize: 13, fontWeight: 700 }}>
+      <span style={{ color: warn ? '#C03A3A' : '#8A93A6', marginRight: 6 }}>{k}</span>
+      <span className="num" style={{ letterSpacing: '0.04em' }}>{v}</span>
     </div>
   )
 }

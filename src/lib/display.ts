@@ -51,6 +51,9 @@ export function toCarteDisplay(c: CarteCadeau): CarteCadeauDisplay {
     format: c.format_barcode,
     montantInitial: Number(c.montant_initial),
     montantRestant: Number(c.montant_restant),
+    pin: c.pin,
+    numero: c.numero,
+    expiration: c.date_expiration,
     visibility: c.visibility,
   }
 }

@@ -32,6 +32,9 @@ export interface CarteCadeauDisplay {
   format: BarcodeFormat
   montantInitial: number
   montantRestant: number
+  pin?: string | null
+  numero?: string | null
+  expiration?: string | null
   visibility: Visibility
 }
 
