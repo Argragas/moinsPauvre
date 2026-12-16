@@ -34,6 +34,9 @@ export function useCartes(enseigneId: string) {
     code: string
     format_barcode: BarcodeFormat
     montant_initial: number
+    pin?: string | null
+    numero?: string | null
+    date_expiration?: string | null
     visibility: Visibility
     famille_id?: string | null
     enseigne_id?: string

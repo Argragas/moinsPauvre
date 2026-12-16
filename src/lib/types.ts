@@ -38,6 +38,9 @@ export interface CarteCadeau {
   format_barcode: BarcodeFormat
   montant_initial: number
   montant_restant: number
+  pin: string | null
+  numero: string | null
+  date_expiration: string | null
   visibility: Visibility
   famille_id: string | null
   archived_at: string | null
