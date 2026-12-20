@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { EnseignePicker } from '../components/EnseignePicker'
 import { Barcode } from '../components/Barcode'
+import { ScanSheet, type ScanResult } from '../components/ScanSheet'
 import { useToast } from '../hooks/useToast'
 import { useEnseignes } from '../hooks/useEnseignes'
 import { useCartes } from '../hooks/useCartes'
@@ -40,6 +41,7 @@ export function AjoutPage() {
   const [importIdx, setImportIdx] = useState(0)
   const [importing, setImporting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [scanning, setScanning] = useState(false)
   const enseigne = newNom ? null : picked
   const { addCarte } = useCartes(enseigne ?? '')
   const { addCode } = useCodes(enseigne ?? '')
@@ -76,6 +78,13 @@ export function AjoutPage() {
       setImporting(false)
       if (fileRef.current) fileRef.current.value = ''
     }
+  }
+
+  const handleScan = (r: ScanResult) => {
+    setScanning(false)
+    setCode(r.code)
+    setFormat(r.format)
+    flash('Code scanné · complète les infos manquantes')
   }
 
   const preview = code || (format === 'QR' || format === 'AZTEC' ? 'https://moinspauvre.app' : 'MOINSPAUVRE')
@@ -132,17 +141,20 @@ export function AjoutPage() {
             <div style={{ marginTop: 6, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{fmtLabel[format]} · Aperçu</div>
           </div>
 
-          {/* import PDF */}
-          <div>
+          {/* scan / import PDF */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <button className="btn btn-ghost" onClick={() => setScanning(true)}>
+              <Icon name="qr" size={19} stroke={2.2} /> Scanner le code-barres
+            </button>
             <input ref={fileRef} type="file" accept="application/pdf,.pdf" hidden onChange={e => handleImport(e.target.files?.[0])} />
             <button className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={importing}>
               <Icon name="arrowup" size={19} stroke={2.4} /> {importing ? 'Lecture du PDF…' : 'Importer une carte (PDF)'}
             </button>
-            <div className="dim" style={{ fontSize: 12, fontWeight: 600, textAlign: 'center', marginTop: 6 }}>
-              Le PDF est lu sur ton téléphone, rien n'est envoyé.
+            <div className="dim" style={{ fontSize: 12, fontWeight: 600, textAlign: 'center' }}>
+              Le scan et le PDF sont lus sur ton téléphone, rien n'est envoyé.
             </div>
             {imported.length > 1 && (
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {imported.map((c, i) => (
                   <button key={i} className={'chip' + (importIdx === i ? ' on' : '')} onClick={() => { setImportIdx(i); fillFrom(c) }}>
                     Carte {i + 1}{c.montant != null ? ` · ${c.montant.toLocaleString('fr-FR')} €` : ''}
@@ -249,6 +261,8 @@ export function AjoutPage() {
           </div>
         </div>
       </div>
+
+      {scanning && <ScanSheet onResult={handleScan} onClose={() => setScanning(false)} />}
 
       {/* save bar */}
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px var(--pad) 30px', background: 'linear-gradient(0deg, var(--bg) 55%, rgba(9,12,19,0))' }}>
