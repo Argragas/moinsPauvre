@@ -1,16 +1,8 @@
 import { buildCard, dropOverwritten, parseCardText, toLines, type DecodedBarcode, type ImportedCard, type TextItem } from './giftcardParse'
-import type { BarcodeFormat } from './types'
+import { loadZxing, ZX_FORMATS, ZX_READ } from './zxing'
 
 /* Tout se passe dans le navigateur : le PDF et les codes ne sont envoyés nulle part.
    pdf.js et le lecteur de codes-barres sont chargés à la demande, depuis l'app elle-même. */
-
-const FORMATS: Record<string, BarcodeFormat> = {
-  Code128: 'CODE128',
-  EAN13: 'EAN13',
-  QRCode: 'QR',
-  MicroQRCode: 'QR',
-  Aztec: 'AZTEC',
-}
 
 async function loadPdfjs() {
   const [pdfjs, worker] = await Promise.all([
@@ -19,20 +11,6 @@ async function loadPdfjs() {
   ])
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default
   return pdfjs
-}
-
-let zxingReady: Promise<typeof import('zxing-wasm/reader')> | null = null
-function loadZxing() {
-  zxingReady ??= Promise.all([
-    import('zxing-wasm/reader'),
-    import('zxing-wasm/reader/zxing_reader.wasm?url'),
-  ]).then(([zx, wasm]) => {
-    zx.prepareZXingModule({
-      overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasm.default : prefix + path) },
-    })
-    return zx
-  })
-  return zxingReady
 }
 
 export async function importGiftcardPdf(file: File, enseignes: string[]): Promise<ImportedCard[]> {
@@ -60,13 +38,13 @@ export async function importGiftcardPdf(file: File, enseignes: string[]): Promis
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!
       await page.render({ canvas, canvasContext: ctx, viewport }).promise
       const results = await zx.readBarcodes(ctx.getImageData(0, 0, canvas.width, canvas.height), {
-        formats: ['Code128', 'EAN13', 'QRCode', 'MicroQRCode', 'Aztec'],
+        formats: [...ZX_READ],
         tryHarder: true,
         maxNumberOfSymbols: 4,
       })
       const barcodes: DecodedBarcode[] = results
-        .filter(r => r.isValid && r.text && FORMATS[r.format])
-        .map(r => ({ text: r.text, format: FORMATS[r.format] }))
+        .filter(r => r.isValid && r.text && ZX_FORMATS[r.format])
+        .map(r => ({ text: r.text, format: ZX_FORMATS[r.format] }))
 
       const card = buildCard(parsed, barcodes)
       if (card) cards.push(card)
