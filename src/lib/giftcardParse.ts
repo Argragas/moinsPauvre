@@ -67,7 +67,7 @@ export function toLines(items: TextItem[]): string[] {
 const words = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
-const KNOWN = ['Auchan', 'Carrefour', 'Decathlon', 'E.Leclerc', 'Ikea', 'Fnac', 'Darty', 'Cultura', 'Intermarché', 'Monoprix', 'Leroy Merlin', 'Boulanger', 'Sephora', 'Zara', 'Kiabi']
+const KNOWN = ['Auchan', 'Carrefour', 'Decathlon', 'E.Leclerc', 'Ikea', 'Fnac', 'Darty', 'Cultura', 'Intermarché', 'Monoprix', 'Leroy Merlin', 'Boulanger', 'Sephora', 'Zara', 'Kiabi', 'Primark']
 
 // Enseigne la plus citée dans le texte ; à égalité, la plus précise (nom le plus long).
 export function detectEnseigne(text: string, candidates: string[]): string | null {
@@ -95,10 +95,12 @@ export function parseCardText(lines: string[], enseignes: string[] = []): Parsed
 
   const numMatch =
     text.match(/(?:votre code|n[°º] de carte|num[ée]ro de carte|card number)\s*:?\s*(\d[\d ]{6,}\d)/i) ??
-    text.match(/\bn[°º]\s*:?\s*(\d{8,})/i)
+    text.match(/\bn[°º]\s*:?\s*(\d{8,})/i) ??
+    // Primark : le numéro est imprimé seul sous le code-barres, sans libellé.
+    text.match(/^(\d[\d ]{10,}\d)$/m)
   const numero = numMatch ? numMatch[1].replace(/\s/g, '') : null
 
-  const pinMatch = text.match(/(?:code pin|\bpin|code de s[ée]curit[ée](?: internet)?|code secret)\s*:?\s*(\d{3,8})\b/i)
+  const pinMatch = text.match(/(?:code pin|\bpin|code de s[ée]curit[ée](?: internet)?|security code|code secret)\s*:?\s*(\d{3,8})\b/i)
   const pin = pinMatch ? pinMatch[1] : null
 
   // La date de fin de validité est la plus tardive du document (après la date d'achat).

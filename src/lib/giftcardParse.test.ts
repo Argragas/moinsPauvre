@@ -56,6 +56,22 @@ describe('parseCardText', () => {
     ], ENSEIGNES)
     expect(r).toMatchObject({ enseigneNom: 'E Leclerc', montant: 50, numero: '7200000000001', pin: '2974', expiration: '2027-10-19' })
   })
+
+  it('lit une e-carte Primark (numéro sans libellé, « Security Code »)', () => {
+    const r = parseCardText([
+      "E-carte cadeau Primark Comment l'utiliser ?",
+      'Pour profiter de votre e-carte cadeau Primark, rendez-vous en',
+      '50 € magasin Primark.',
+      '- Utilisable en 1 ou plusieurs fois',
+      '5045000000000000001',
+      'Security Code 1234',
+      'Message',
+      "Valable jusqu'au 13/12/2028",
+      'Commande N° 00aa0000-0a0a-00aa-0000-',
+      '00a0000aa000|1700000000|ifeelgoods|PRK|PRK-PRIMARK-004|0',
+    ], ENSEIGNES)
+    expect(r).toEqual({ enseigneNom: 'Primark', montant: 50, numero: '5045000000000000001', pin: '1234', expiration: '2028-12-13' })
+  })
 })
 
 describe('dropOverwritten / toLines', () => {
