@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { CarteActions } from '../components/CarteActions'
 import { LogoTile } from '../components/LogoTile'
 import { FamilyBadge } from '../components/FamilyBadge'
 import { useWallet } from '../hooks/useWallet'
@@ -67,7 +68,8 @@ export function PortefeuillePage() {
                 const pct = c.montantInitial ? Math.max(4, (c.montantRestant / c.montantInitial) * 100) : 0
                 const vide = c.montantRestant <= 0
                 return (
-                  <button key={c.id} className="card" onClick={() => navigate(`/barcode/carte/${c.id}`)} style={{ padding: 16, textAlign: 'left', cursor: 'pointer', border: 'none', display: 'block', width: '100%', fontFamily: 'var(--font)', color: 'var(--text)', opacity: vide ? 0.55 : 1 }}>
+                  <div key={c.id} className="card" style={{ padding: 16 }}>
+                    <div style={{ opacity: vide ? 0.55 : 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       {e && <LogoTile enseigne={e} size={42} />}
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -81,7 +83,9 @@ export function PortefeuillePage() {
                       </div>
                     </div>
                     <div className="bar" style={{ marginTop: 12 }}><i style={{ width: (vide ? 0 : pct) + '%' }} /></div>
-                  </button>
+                    </div>
+                    <CarteActions carteId={c.id} />
+                  </div>
                 )
               })}
             </div>

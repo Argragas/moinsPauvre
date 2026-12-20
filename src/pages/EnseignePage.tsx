@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { CarteActions } from '../components/CarteActions'
 import { LogoTile } from '../components/LogoTile'
 import { FamilyBadge } from '../components/FamilyBadge'
 import { useEffect, useState } from 'react'
@@ -108,7 +109,7 @@ export function EnseignePage() {
               {cartes.map(c => {
                 const pct = c.montantInitial ? Math.max(4, (c.montantRestant / c.montantInitial) * 100) : 0
                 return (
-                  <button key={c.id} className="card" style={{ padding: 16, textAlign: 'left', cursor: 'pointer', border: 'none', display: 'block', width: '100%', fontFamily: 'var(--font)', color: 'var(--text)' }} onClick={() => navigate(`/barcode/carte/${c.id}`)}>
+                  <div key={c.id} className="card" style={{ padding: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 16 }}>{c.label}</div>
@@ -121,18 +122,8 @@ export function EnseignePage() {
                       <span className="dim" style={{ fontSize: 13, fontWeight: 600 }}>/ {euro(c.montantInitial)}</span>
                     </div>
                     <div className="bar" style={{ marginTop: 10 }}><i style={{ width: pct + '%' }} /></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 700, color: 'var(--accent-2)' }}>
-                        <Icon name="qr" size={15} color="var(--accent-2)" /> Afficher le code
-                      </span>
-                      <span
-                        onClick={ev => { ev.stopPropagation(); navigate(`/historique/${c.id}`) }}
-                        style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                      >
-                        Historique <Icon name="chev" size={14} color="var(--muted)" />
-                      </span>
-                    </div>
-                  </button>
+                    <CarteActions carteId={c.id} />
+                  </div>
                 )
               })}
             </div>
