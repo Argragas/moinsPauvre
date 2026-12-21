@@ -6,7 +6,7 @@ import { Barcode } from '../components/Barcode'
 import { ScanSheet, type ScanResult } from '../components/ScanSheet'
 import { useToast } from '../hooks/useToast'
 import { useEnseigneFormat, useEnseignes } from '../hooks/useEnseignes'
-import { useCartes } from '../hooks/useCartes'
+import { joindreFichier, useCartes } from '../hooks/useCartes'
 import { useCodes } from '../hooks/useCodes'
 import { useFamille } from '../hooks/useFamille'
 import { fmtLabel } from '../lib/ui'
@@ -41,6 +41,7 @@ export function AjoutPage() {
   const [imported, setImported] = useState<ImportedCard[]>([])
   const [importIdx, setImportIdx] = useState(0)
   const [importing, setImporting] = useState(false)
+  const [importFile, setImportFile] = useState<File | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const [scanning, setScanning] = useState(false)
   const enseigne = newNom ? null : picked
@@ -72,6 +73,7 @@ export function AjoutPage() {
       const cards = await importGiftcardPdf(file, enseignes.map(e => e.nom))
       if (cards.length === 0) { flash('Aucune carte trouvée dans ce PDF'); return }
       setImported(cards)
+      setImportFile(file)
       setImportIdx(0)
       fillFrom(cards[0])
       flash(cards.length > 1 ? `${cards.length} cartes trouvées · vérifie avant d'enregistrer` : "Vérifie les infos avant d'enregistrer")
@@ -106,9 +108,13 @@ export function AjoutPage() {
       enseigneId = data.id as string
     }
     const famille_id = vis === 'family' ? famille?.id ?? null : null
-    const { error } = type === 'carte'
+    const { data, error } = type === 'carte'
       ? await addCarte({ enseigne_id: enseigneId, label: label.trim(), code: code.trim(), format_barcode: format, montant_initial: parseFloat(montant), pin: pin.trim() || null, numero: numero.trim() || null, date_expiration: expiration || null, visibility: vis, famille_id })
       : await addCode({ enseigne_id: enseigneId, label: label.trim() || null, code: code.trim(), format_barcode: format, valeur: valeur ? parseFloat(valeur) : null, type_valeur: valeur ? typeValeur : null, visibility: vis, famille_id })
+    if (!error && type === 'carte' && importFile && data) {
+      const { error: fErr } = await joindreFichier(data.id as string, importFile)
+      if (fErr) flash("Carte enregistrée, mais le PDF d'origine n'a pas pu être joint")
+    }
     setSaving(false)
     if (error) { flash(error.message); return }
     rememberEnseigne(enseigneId)

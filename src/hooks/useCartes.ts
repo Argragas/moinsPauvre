@@ -61,3 +61,16 @@ export function useCartes(enseigneId: string) {
 
   return { cartes, loading, addCarte, archiver, reload: load }
 }
+
+const FICHIERS = 'cartes-fichiers'
+const fichierPath = (carteId: string) => `${carteId}/original.pdf`
+
+export async function joindreFichier(carteId: string, file: File) {
+  const { error } = await supabase.storage.from(FICHIERS).upload(fichierPath(carteId), file, { contentType: 'application/pdf' })
+  if (error) return { error }
+  return supabase.from('cartes_cadeaux').update({ fichier_nom: file.name }).eq('id', carteId)
+}
+
+export async function lienFichier(carteId: string, nom: string) {
+  return supabase.storage.from(FICHIERS).createSignedUrl(fichierPath(carteId), 60, { download: nom })
+}

@@ -43,6 +43,7 @@ export interface CarteCadeau {
   pin: string | null
   numero: string | null
   date_expiration: string | null
+  fichier_nom: string | null
   visibility: Visibility
   famille_id: string | null
   archived_at: string | null

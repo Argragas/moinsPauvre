@@ -36,6 +36,7 @@ export interface CarteCadeauDisplay {
   pin?: string | null
   numero?: string | null
   expiration?: string | null
+  fichierNom?: string | null
   visibility: Visibility
 }
 
