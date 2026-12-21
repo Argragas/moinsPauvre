@@ -17,6 +17,8 @@ export interface ScrapedOffer {
   valeur?: number | null
   type_valeur?: 'pct' | 'eur' | null
   conditions?: string | null
+  /** URL du logo de l'enseigne affiché sur le site, si visible. */
+  logo_url?: string | null
 }
 
 /** Enseigne de l'utilisateur, cible du scraping. */

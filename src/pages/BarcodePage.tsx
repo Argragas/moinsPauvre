@@ -36,7 +36,7 @@ export function BarcodePage() {
       const row = data as (CarteCadeau | CodePromo) & { enseignes: Enseigne | null }
       setItem(type === 'carte' ? toCarteDisplay(row as CarteCadeau) : toCodeDisplay(row as CodePromo))
       setOwnerId(row.user_id)
-      setE(row.enseignes ? toEnseigneDisplay(row.enseignes) : { id: row.enseigne_id, nom: 'Enseigne', mark: '?', color: '#5A6479', fg: '#fff', cashbackPct: null, cashbackSource: null })
+      setE(row.enseignes ? toEnseigneDisplay(row.enseignes) : { id: row.enseigne_id, nom: 'Enseigne', mark: '?', color: '#5A6479', fg: '#fff', logoUrl: null, cashbackPct: null, cashbackSource: null })
     })
     return () => { active = false }
   }, [type, id, navigate])

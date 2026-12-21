@@ -9,6 +9,7 @@ export interface EnseigneDisplay {
   mark: string
   color: string
   fg: string
+  logoUrl: string | null
   cashbackPct: number | null
   cashbackSource: CashbackSource | null
   cashbackConditions?: string | null

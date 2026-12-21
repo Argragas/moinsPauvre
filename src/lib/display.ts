@@ -35,6 +35,7 @@ export function toEnseigneDisplay(e: Enseigne): EnseigneDisplay {
     mark: brandMark(e.nom),
     color,
     fg,
+    logoUrl: e.logo_url,
     cashbackPct: e.cashback_pct != null ? Number(e.cashback_pct) : null,
     cashbackSource: e.cashback_source,
     cashbackConditions: e.cashback_conditions,

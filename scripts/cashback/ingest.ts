@@ -46,6 +46,19 @@ async function upsertEnseigne(nom_site: string, byName: Map<string, EnseigneRef>
   return ref
 }
 
+// Ne remplace jamais un logo déjà renseigné
+async function fillLogo(ref: EnseigneRef, logoUrl: string): Promise<boolean> {
+  if (!/^https:\/\//.test(logoUrl)) return false
+  const { data, error } = await admin
+    .from('enseignes')
+    .update({ logo_url: logoUrl })
+    .eq('id', ref.id)
+    .is('logo_url', null)
+    .select('id')
+  if (error) throw error
+  return (data?.length ?? 0) > 0
+}
+
 async function ingestRate(ref: EnseigneRef, offer: ScrapedOffer) {
   const kind = offer.kind as 'cashback' | 'giftcard'
 
@@ -142,11 +155,13 @@ async function main() {
   let promosAdded = 0
   let promosSkipped = 0
   let enseignesCreated = 0
+  let logosAdded = 0
 
   for (const offer of offers) {
     const existedBefore = byName.has(canonicalName(offer.nom_site))
     const ref = await upsertEnseigne(offer.nom_site, byName)
     if (!existedBefore) enseignesCreated++
+    if (offer.logo_url && (await fillLogo(ref, offer.logo_url))) logosAdded++
 
     if (offer.kind === 'promo') {
       if (await ingestPromo(ref, offer)) promosAdded++
@@ -159,6 +174,7 @@ async function main() {
 
   console.log(`Enseignes créées : ${enseignesCreated}`)
   console.log(`Taux : ${ratesChanged} mis à jour, ${ratesUnchanged} inchangés`)
+  console.log(`Logos ajoutés : ${logosAdded}`)
   console.log(`Codes promo : ${promosAdded} ajoutés, ${promosSkipped} déjà présents`)
 }
 
