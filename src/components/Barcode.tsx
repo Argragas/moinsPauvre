@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as bwipjs from 'bwip-js/browser'
 import type { BarcodeFormat } from '../lib/types'
-import { BCID } from '../lib/barcode'
+import { BCID, is2d as isMatrix, isSquare } from '../lib/barcode'
 
 
 interface BarcodeProps {
@@ -15,7 +15,8 @@ interface BarcodeProps {
 export function Barcode({ code, format, dark = false, scale = 3, height = 26 }: BarcodeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fallbackRef = useRef<HTMLDivElement>(null)
-  const is2d = format === 'QR' || format === 'AZTEC'
+  const is2d = isMatrix(format)
+  const square = isSquare(format)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -48,7 +49,7 @@ export function Barcode({ code, format, dark = false, scale = 3, height = 26 }: 
         style={{
           maxWidth: '100%',
           height: 'auto',
-          width: is2d ? 'auto' : '100%',
+          width: square ? 'auto' : '100%',
           imageRendering: 'pixelated',
         }}
       />

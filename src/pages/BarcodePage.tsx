@@ -7,8 +7,10 @@ import { useToast } from '../hooks/useToast'
 import { useAuth } from '../hooks/useAuth'
 import { useFamille } from '../hooks/useFamille'
 import { supabase } from '../lib/supabase'
+import { lienFichier } from '../hooks/useCartes'
 import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/ui'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
+import { is2d, isSquare } from '../lib/barcode'
 import type { CarteCadeau, CodePromo, Enseigne, Visibility } from '../lib/types'
 
 export function BarcodePage() {
@@ -50,7 +52,13 @@ export function BarcodePage() {
 
   if (!item || !e) return <div className="barcode-screen" />
 
-  const is2d = item.format === 'QR' || item.format === 'AZTEC'
+  const square = isSquare(item.format)
+
+  const telecharger = async (nom: string) => {
+    const { data, error } = await lienFichier(id, nom)
+    if (error || !data) { flash('Fichier introuvable'); return }
+    window.location.href = data.signedUrl
+  }
 
   const archive = async () => {
     const table = type === 'carte' ? 'cartes_cadeaux' : 'codes_promo'
@@ -140,11 +148,16 @@ export function BarcodePage() {
 
       {/* barcode */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 30px' }}>
-        <div style={{ width: '100%', maxWidth: is2d ? 230 : '100%' }}>
-          <Barcode code={item.code} format={item.format} scale={4} height={is2d ? undefined : 34} />
+        <div style={{ width: '100%', maxWidth: square ? 230 : '100%' }}>
+          <Barcode code={item.code} format={item.format} scale={4} height={is2d(item.format) ? undefined : 34} />
         </div>
         <div className="num" style={{ marginTop: 22, color: '#11151F', fontSize: 18, fontWeight: 600, letterSpacing: '0.10em', textAlign: 'center', overflowWrap: 'anywhere' }}>{item.code}</div>
         <div style={{ marginTop: 8, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{fmtLabel[item.format]}</div>
+        {'montantRestant' in item && item.fichierNom && (
+          <button onClick={() => telecharger(item.fichierNom!)} style={{ marginTop: 14, display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', cursor: 'pointer', fontFamily: 'var(--font)', padding: '7px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, background: '#EEF0F4', color: '#11151F' }}>
+            <Icon name="arrowup" size={15} stroke={2.4} style={{ transform: 'rotate(180deg)' }} /> Télécharger le PDF d'origine
+          </button>
+        )}
         {'montantRestant' in item && (item.pin || item.numero || item.expiration) && (
           <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
             {item.pin && <InfoPill k="PIN" v={item.pin} />}

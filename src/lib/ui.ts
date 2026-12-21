@@ -36,6 +36,7 @@ export interface CarteCadeauDisplay {
   pin?: string | null
   numero?: string | null
   expiration?: string | null
+  fichierNom?: string | null
   visibility: Visibility
 }
 
@@ -59,9 +60,17 @@ export const euro = (n: number) => {
 
 export const fmtLabel: Record<BarcodeFormat, string> = {
   EAN13: 'EAN-13',
+  EAN8: 'EAN-8',
+  UPCA: 'UPC-A',
   CODE128: 'Code 128',
+  CODE39: 'Code 39',
+  CODE93: 'Code 93',
+  ITF: 'ITF',
+  CODABAR: 'Codabar',
   QR: 'QR Code',
   AZTEC: 'Aztec',
+  DATAMATRIX: 'Data Matrix',
+  PDF417: 'PDF417',
 }
 
 export const valeurTxt = (c: { typeValeur: TypeValeur; valeur: number }) =>

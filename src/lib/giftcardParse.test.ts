@@ -122,7 +122,7 @@ describe('buildCard', () => {
   })
 
   it('se rabat sur le numéro imprimé en Code 128 sans code-barres lisible', () => {
-    expect(buildCard(parsed, [])).toMatchObject({ code: '7000000000000001', format: 'CODE128', numero: null })
+    expect(buildCard(parsed, [])).toMatchObject({ code: '7000000000000001', format: null, numero: null })
   })
 
   it('ne renvoie rien sans code ni code-barres', () => {

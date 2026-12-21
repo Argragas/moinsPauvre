@@ -1,4 +1,6 @@
-export type BarcodeFormat = 'EAN13' | 'CODE128' | 'QR' | 'AZTEC'
+export type BarcodeFormat =
+  | 'EAN13' | 'EAN8' | 'UPCA' | 'CODE128' | 'CODE39' | 'CODE93' | 'ITF' | 'CODABAR'
+  | 'QR' | 'AZTEC' | 'DATAMATRIX' | 'PDF417'
 export type Visibility = 'personal' | 'family'
 export type FamilleRole = 'owner' | 'member'
 export type CashbackSource = 'manual' | 'igraal' | 'widilo' | 'joko' | 'uneo'
@@ -41,6 +43,7 @@ export interface CarteCadeau {
   pin: string | null
   numero: string | null
   date_expiration: string | null
+  fichier_nom: string | null
   visibility: Visibility
   famille_id: string | null
   archived_at: string | null

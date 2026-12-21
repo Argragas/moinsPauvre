@@ -25,7 +25,8 @@ export interface ParsedCard {
 
 export interface ImportedCard extends ParsedCard {
   code: string
-  format: BarcodeFormat
+  // null : aucun code-barres lu, le format reste à deviner (celui de l'enseigne).
+  format: BarcodeFormat | null
 }
 
 // Certains PDF (Leclerc) gardent l'ancienne valeur sous un cache blanc et réécrivent
@@ -119,6 +120,6 @@ export function buildCard(parsed: ParsedCard, barcodes: DecodedBarcode[]): Impor
   const n = parsed.numero
   const bc = (n ? barcodes.find(b => b.text.includes(n)) : null) ?? (barcodes.length === 1 ? barcodes[0] : null)
   if (bc) return { ...parsed, code: bc.text, format: bc.format, numero: n && n !== bc.text ? n : null }
-  if (n) return { ...parsed, code: n, format: 'CODE128', numero: null }
+  if (n) return { ...parsed, code: n, format: null, numero: null }
   return null
 }
