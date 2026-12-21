@@ -20,7 +20,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.ts'],
+    files: ['scripts/**/*.ts', 'netlify/**/*.ts'],
     languageOptions: {
       globals: globals.node,
     },

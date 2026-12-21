@@ -198,6 +198,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # Dépendances du serveur MCP, empaquetées dans les Netlify Functions
+      - run: npm ci
       - name: netlify deploy --prod
         # Les valeurs collées dans GitHub gardent parfois un espace ou un retour à la ligne
         run: |
@@ -205,7 +208,7 @@ jobs:
           NETLIFY_SITE_ID="$(printf '%s' "$NETLIFY_SITE_ID" | tr -d '[:space:]')"
           export NETLIFY_AUTH_TOKEN NETLIFY_SITE_ID
           npx --yes netlify-cli@27.29.0 deploy \
-            --prod --no-build --dir=dist --site="$NETLIFY_SITE_ID" \
+            --prod --no-build --dir=dist --functions=netlify/functions --site="$NETLIFY_SITE_ID" \
             --message="${GITHUB_SHA::7} via GitHub Actions"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}

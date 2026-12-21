@@ -10,6 +10,7 @@ import { FamillePage } from './pages/FamillePage'
 import { CashbackPage } from './pages/CashbackPage'
 import { ArchivesPage } from './pages/ArchivesPage'
 import { PortefeuillePage } from './pages/PortefeuillePage'
+import { OAuthConsentPage } from './pages/OAuthConsentPage'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/ToastProvider'
 
@@ -26,6 +27,7 @@ function ProtectedRoutes() {
         <Route path="/famille" element={<FamillePage />} />
         <Route path="/cashback" element={<CashbackPage />} />
         <Route path="/archives" element={<ArchivesPage />} />
+        <Route path="/oauth/consent" element={<OAuthConsentPage />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Layout>

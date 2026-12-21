@@ -2,6 +2,26 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Serveur MCP (piloter l'app depuis Claude)
+
+`https://moinspauvre.netlify.app/mcp` expose l'app à Claude comme connecteur (Netlify Function
+`netlify/functions/mcp.ts`, outils dans `netlify/mcp/tools.ts`). Chaque appel s'exécute avec le
+compte de la personne connectée, donc sous les mêmes règles RLS que l'app. Pas de suppression :
+les outils archivent.
+
+Connexion OAuth via le serveur OAuth 2.1 de Supabase Auth, avec la page de consentement
+`/oauth/consent` de l'app. Réglages à faire une fois dans le dashboard Supabase,
+**Authentication > OAuth Server** : activer le serveur, chemin d'autorisation `/oauth/consent`,
+activer l'enregistrement dynamique des clients.
+
+Dans Claude : **Paramètres > Connecteurs > Ajouter un connecteur personnalisé**, URL
+`https://moinspauvre.netlify.app/mcp`, puis se connecter avec son compte MoinsPauvre. Le connecteur
+est ensuite utilisable dans les tâches planifiées.
+
+Outils : `resume`, `rechercher_enseignes`, `creer_enseigne`, `lister_cartes`, `voir_carte`,
+`ajouter_carte`, `enregistrer_depense`, `modifier_carte`, `lister_codes_promo`,
+`ajouter_code_promo`, `archiver`, `restaurer`, `offres_enseigne`.
+
 ## Mettre à jour les réductions (scraper cashback)
 
 Routine locale qui récupère, par enseigne, le cashback (%) et les remises sur cartes cadeaux

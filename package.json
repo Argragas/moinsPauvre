@@ -12,6 +12,7 @@
     "cashback:ingest": "tsx scripts/cashback/ingest.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@supabase/supabase-js": "^2.106.2",
     "@tailwindcss/vite": "^4.3.0",
     "bwip-js": "^4.11.1",
@@ -22,10 +23,12 @@
     "tailwindcss": "^4.3.0",
     "vite-plugin-pwa": "^2.0.0",
     "workbox-window": "^7.4.1",
+    "zod": "^4.6.7",
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@netlify/functions": "^7.1.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
