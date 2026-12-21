@@ -36,7 +36,8 @@ Pour chaque source :
    Si un défi (captcha / vérification) bloque, demander à l'utilisateur de se connecter manuellement
    dans la fenêtre, puis continuer.
 3. Naviguer sur la page listant toutes les enseignes / parcourir les pages du catalogue.
-   Pour chaque enseigne listée : lire le nom affiché, le taux de réduction, les conditions.
+   Pour chaque enseigne listée : lire le nom affiché, le taux de réduction, les conditions,
+   et l'URL absolue (https) de l'image du logo si elle est affichée.
 4. **Temporiser 2 à 4 s entre les pages** pour rester respectueux du site.
 
 Accumuler toutes les offres trouvées dans `scripts/cashback/results.json`.
@@ -46,7 +47,7 @@ Tableau d'objets. Champs selon `kind` :
 ```jsonc
 [
   // Cashback (iGraal) : un pourcentage
-  { "source": "igraal", "nom_site": "Carrefour", "kind": "cashback", "remise_pct": 4, "conditions": null },
+  { "source": "igraal", "nom_site": "Carrefour", "kind": "cashback", "remise_pct": 4, "conditions": null, "logo_url": "https://…/carrefour.png" },
 
   // Carte cadeau à remise (Unéo) : % de remise + montants dispo si connus
   { "source": "uneo", "nom_site": "Carrefour", "kind": "giftcard", "remise_pct": 5, "montants": [25, 50, 100], "conditions": "via espace adhérent" },
@@ -56,6 +57,7 @@ Tableau d'objets. Champs selon `kind` :
 ]
 ```
 - `nom_site` = nom exact affiché sur le site.
+- `logo_url` (facultatif) : URL https du logo ; l'ingestion ne la pose que si l'enseigne n'a pas encore de logo.
 - Omettre les champs non pertinents pour le `kind` concerné.
 - Ne PAS inventer de valeur : si le taux est absent ou ambigu, ne pas créer d'entrée.
 
@@ -73,7 +75,8 @@ Le script :
 - route par `kind` : `cashback`/`giftcard` → table `offres` (nouvelle ligne **seulement si la
   valeur change**) ; `cashback` met aussi à jour `enseignes.cashback_pct` (sauf source `manual`) ;
   `promo` → table `codes_promo` (dédupliqué par enseigne + code) ;
-- affiche un résumé : enseignes créées, taux mis à jour / inchangés, codes ajoutés.
+- renseigne `enseignes.logo_url` à partir de `logo_url` quand l'enseigne n'en a pas ;
+- affiche un résumé : enseignes créées, logos ajoutés, taux mis à jour / inchangés, codes ajoutés.
 
 ## Étape 3 — Rapport
 Restituer à l'utilisateur le résumé de l'ingestion.
