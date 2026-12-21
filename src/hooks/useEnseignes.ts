@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
-import { type Enseigne } from '../lib/types'
+import { type BarcodeFormat, type Enseigne } from '../lib/types'
 
 type Stats = Record<string, { nbCartes: number; nbCodes: number }>
 
@@ -56,4 +56,24 @@ export function useEnseignes(search = '') {
   }
 
   return { enseignes, stats, loading, addEnseigne, reload: load }
+}
+
+// Format du dernier code enregistré pour cette enseigne (carte ou code promo, archivés compris).
+export function useEnseigneFormat(enseigneId: string | null) {
+  const [format, setFormat] = useState<{ id: string; format: BarcodeFormat | null } | null>(null)
+
+  useEffect(() => {
+    if (!enseigneId) return
+    let active = true
+    const last = (table: 'cartes_cadeaux' | 'codes_promo') =>
+      supabase.from(table).select('format_barcode, created_at').eq('enseigne_id', enseigneId)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    Promise.all([last('cartes_cadeaux'), last('codes_promo')]).then(([{ data: c }, { data: p }]) => {
+      const latest = [c, p].filter(Boolean).sort((a, b) => (b!.created_at ?? '').localeCompare(a!.created_at ?? ''))[0]
+      if (active) setFormat({ id: enseigneId, format: (latest?.format_barcode as BarcodeFormat | undefined) ?? null })
+    })
+    return () => { active = false }
+  }, [enseigneId])
+
+  return enseigneId && format?.id === enseigneId ? format.format : null
 }

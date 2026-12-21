@@ -5,17 +5,17 @@ import { EnseignePicker } from '../components/EnseignePicker'
 import { Barcode } from '../components/Barcode'
 import { ScanSheet, type ScanResult } from '../components/ScanSheet'
 import { useToast } from '../hooks/useToast'
-import { useEnseignes } from '../hooks/useEnseignes'
+import { useEnseigneFormat, useEnseignes } from '../hooks/useEnseignes'
 import { useCartes } from '../hooks/useCartes'
 import { useCodes } from '../hooks/useCodes'
 import { useFamille } from '../hooks/useFamille'
 import { fmtLabel } from '../lib/ui'
-import { isValidBarcode } from '../lib/barcode'
+import { is2d, isValidBarcode } from '../lib/barcode'
 import { normalize, rememberEnseigne } from '../lib/search'
 import type { ImportedCard } from '../lib/giftcardParse'
 import type { BarcodeFormat, TypeValeur, Visibility } from '../lib/types'
 
-const FORMATS: BarcodeFormat[] = ['EAN13', 'CODE128', 'QR', 'AZTEC']
+const FORMATS: BarcodeFormat[] = ['CODE128', 'EAN13', 'QR', 'EAN8', 'UPCA', 'CODE39', 'CODE93', 'ITF', 'CODABAR', 'AZTEC', 'DATAMATRIX', 'PDF417']
 
 export function AjoutPage() {
   const navigate = useNavigate()
@@ -28,7 +28,8 @@ export function AjoutPage() {
   const [newNom, setNewNom] = useState<string | null>(presetNom.trim() || null)
   const [code, setCode] = useState('')
   const [label, setLabel] = useState('')
-  const [format, setFormat] = useState<BarcodeFormat>('CODE128')
+  // null tant que le format n'est ni lu (scan, PDF) ni choisi : on prend alors celui de l'enseigne.
+  const [chosenFormat, setFormat] = useState<BarcodeFormat | null>(null)
   const [montant, setMontant] = useState('')
   const [valeur, setValeur] = useState('')
   const [typeValeur, setTypeValeur] = useState<TypeValeur>('pct')
@@ -46,6 +47,8 @@ export function AjoutPage() {
   const { addCarte } = useCartes(enseigne ?? '')
   const { addCode } = useCodes(enseigne ?? '')
   const { famille } = useFamille()
+  const enseigneFormat = useEnseigneFormat(enseigne)
+  const format = chosenFormat ?? enseigneFormat ?? 'CODE128'
 
   const fillFrom = (c: ImportedCard, known: { id: string; nom: string }[] = enseignes) => {
     setType('carte')
@@ -87,7 +90,7 @@ export function AjoutPage() {
     flash('Code scanné · complète les infos manquantes')
   }
 
-  const preview = code || (format === 'QR' || format === 'AZTEC' ? 'https://moinspauvre.app' : 'MOINSPAUVRE')
+  const preview = code || (is2d(format) ? 'https://moinspauvre.app' : 'MOINSPAUVRE')
 
   const handleSave = async () => {
     if (!code.trim()) { flash('Saisis le code'); return }
@@ -138,7 +141,7 @@ export function AjoutPage() {
           <div style={{ background: '#FBFBFD', borderRadius: 'var(--r-lg)', padding: '22px 18px 18px', textAlign: 'center', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
             <Barcode code={preview} format={format} scale={3} height={22} />
             <div className="num" style={{ marginTop: 12, color: '#11151F', fontSize: 15, fontWeight: 600, letterSpacing: '0.04em', overflowWrap: 'anywhere' }}>{preview}</div>
-            <div style={{ marginTop: 6, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{fmtLabel[format]} · Aperçu</div>
+            <div style={{ marginTop: 6, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{fmtLabel[format]} · {chosenFormat || !enseigneFormat ? 'Aperçu' : "Format de l'enseigne"}</div>
           </div>
 
           {/* scan / import PDF */}

@@ -9,6 +9,7 @@ import { useFamille } from '../hooks/useFamille'
 import { supabase } from '../lib/supabase'
 import { euro, fmtLabel, valeurTxt, type CarteCadeauDisplay, type CodePromoDisplay, type EnseigneDisplay } from '../lib/ui'
 import { toCarteDisplay, toCodeDisplay, toEnseigneDisplay } from '../lib/display'
+import { is2d, isSquare } from '../lib/barcode'
 import type { CarteCadeau, CodePromo, Enseigne, Visibility } from '../lib/types'
 
 export function BarcodePage() {
@@ -50,7 +51,7 @@ export function BarcodePage() {
 
   if (!item || !e) return <div className="barcode-screen" />
 
-  const is2d = item.format === 'QR' || item.format === 'AZTEC'
+  const square = isSquare(item.format)
 
   const archive = async () => {
     const table = type === 'carte' ? 'cartes_cadeaux' : 'codes_promo'
@@ -140,8 +141,8 @@ export function BarcodePage() {
 
       {/* barcode */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '0 30px' }}>
-        <div style={{ width: '100%', maxWidth: is2d ? 230 : '100%' }}>
-          <Barcode code={item.code} format={item.format} scale={4} height={is2d ? undefined : 34} />
+        <div style={{ width: '100%', maxWidth: square ? 230 : '100%' }}>
+          <Barcode code={item.code} format={item.format} scale={4} height={is2d(item.format) ? undefined : 34} />
         </div>
         <div className="num" style={{ marginTop: 22, color: '#11151F', fontSize: 18, fontWeight: 600, letterSpacing: '0.10em', textAlign: 'center', overflowWrap: 'anywhere' }}>{item.code}</div>
         <div style={{ marginTop: 8, fontSize: 11.5, fontWeight: 700, color: '#9AA3B5', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{fmtLabel[item.format]}</div>
